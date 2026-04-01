@@ -1,0 +1,54 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+#define trigPin 9
+#define echoPin 10
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+void setup() {
+  lcd.init();             
+  lcd.backlight();
+
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+
+  lcd.setCursor(0, 0);
+  lcd.print("Parking System");
+  delay(2000);
+  lcd.clear();
+}
+
+void loop() {
+  long duration;
+  int distance;
+
+ 
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+
+  duration = pulseIn(echoPin, HIGH, 30000);
+  distance = duration * 0.034 / 2;
+
+ 
+  lcd.setCursor(0, 0);
+  lcd.print("Distance: ");
+  lcd.print(distance);
+  lcd.print(" cm   ");
+
+ 
+  lcd.setCursor(0, 1);
+  if (distance < 10 && duration != 0) {
+    lcd.print("Status: Occupied ");
+  } else if (duration == 0) {
+    lcd.print("Status: No Echo  "); 
+  } else {
+    lcd.print("Status: Available");
+  }
+
+  delay(1000);
+}
